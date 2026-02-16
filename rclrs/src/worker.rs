@@ -153,18 +153,18 @@ impl<Payload: 'static + Send + Sync> WorkerState<Payload> {
         listener.set_callback(move |payload| {
             if let Some(sender) = captured_sender.take() {
                 if sender.is_canceled() {
-                    _captured_listener = None;
+                    drop(_captured_listener.take());
                     return;
                 }
 
                 if let Some(out) = f(payload) {
                     sender.send(out).ok();
-                    _captured_listener = None;
+                    drop(_captured_listener.take());
                 } else {
                     captured_sender = Some(sender);
                 }
             } else {
-                _captured_listener = None;
+                drop(_captured_listener.take());
             }
         });
 
