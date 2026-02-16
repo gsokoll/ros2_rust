@@ -47,7 +47,7 @@ pub enum BaseType {
 /// That is, the base types exist as single values, arrays, bounded sequences and unbounded sequences.
 ///
 /// [1]: crate::dynamic_message::DynamicMessage
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug)]
 pub struct MessageFieldInfo {
     /// The field name.
     pub name: String,
@@ -60,6 +60,23 @@ pub struct MessageFieldInfo {
         Option<unsafe extern "C" fn(arg1: *mut std::os::raw::c_void, size: usize) -> bool>,
     pub(crate) offset: usize,
 }
+
+impl PartialEq for MessageFieldInfo {
+    fn eq(&self, other: &Self) -> bool {
+        self.name == other.name
+            && self.base_type == other.base_type
+            && self.value_kind == other.value_kind
+            && self.string_upper_bound == other.string_upper_bound
+            && match (&self.resize_function, &other.resize_function) {
+                (Some(a), Some(b)) => std::ptr::fn_addr_eq(*a, *b),
+                (None, None) => true,
+                _ => false,
+            }
+            && self.offset == other.offset
+    }
+}
+
+impl Eq for MessageFieldInfo {}
 
 /// A description of the structure of a message.
 ///

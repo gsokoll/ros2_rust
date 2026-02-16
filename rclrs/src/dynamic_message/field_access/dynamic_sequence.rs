@@ -384,11 +384,17 @@ pub(super) type ResizeFunction =
 /// An unbounded sequence.
 ///
 /// This type dereferences to `&[T]` and `&mut [T]`.
-#[derive(PartialEq)]
 pub struct DynamicSequenceMut<'msg, T: DynamicSequenceElementMut<'msg>> {
     // This is either &mut Sequence<T> or ProxySequence<T>
     sequence: T::InnerSequence,
     resize_function: ResizeFunction,
+}
+
+impl<'msg, T: DynamicSequenceElementMut<'msg>> PartialEq for DynamicSequenceMut<'msg, T> {
+    fn eq(&self, other: &Self) -> bool {
+        self.sequence == other.sequence
+            && std::ptr::fn_addr_eq(self.resize_function, other.resize_function)
+    }
 }
 
 /// A bounded sequence whose upper bound is only known at runtime.
